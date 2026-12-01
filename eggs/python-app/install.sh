@@ -3,6 +3,7 @@
 # Clones or updates the git repository and installs requirements into
 # /mnt/server/.local (the user site of the runtime image) so they persist.
 set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
 
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends git ca-certificates >/dev/null

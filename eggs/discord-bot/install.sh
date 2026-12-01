@@ -3,6 +3,7 @@
 # Supports Node.js (discord.js) and Python (discord.py) bots. With no git
 # repository it writes a small working starter bot for the chosen language.
 set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
 
 BOT_LANGUAGE="${BOT_LANGUAGE:-node}"
 GIT_ADDRESS="${GIT_ADDRESS:-}"

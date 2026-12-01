@@ -2,6 +2,7 @@
 # Node.js app install script (runs in node:22-trixie-slim as root).
 # Clones or updates the git repository and installs npm dependencies.
 set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
 
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends git ca-certificates >/dev/null
