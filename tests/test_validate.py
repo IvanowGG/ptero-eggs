@@ -205,3 +205,12 @@ def test_sync_embeds_script_and_rewrites_owner(paper) -> None:
 
 def test_repository_is_in_sync() -> None:
     assert sync.main(["--check"]) == 0
+
+
+def test_broken_fixture_reports_every_problem(validator) -> None:
+    errors = errors_for(ROOT / "tests" / "fixtures" / "egg-broken.json", validator)
+    joined = "\n".join(errors)
+    assert "config.files is not valid JSON" in joined
+    assert "'|' inside a regex" in joined
+    assert "EULA: default value 'yes'" in joined
+    assert "{{GAME_PORT}}" in joined

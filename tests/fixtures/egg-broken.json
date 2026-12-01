@@ -1,0 +1,87 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-01T06:00:00+00:00",
+    "name": "Paper",
+    "author": "ptero-eggs@users.noreply.github.com",
+    "description": "High performance Minecraft: Java Edition server (PaperMC). Pick any Minecraft version and build; the jar is verified with its SHA-256.",
+    "features": [
+        "eula",
+        "java_version",
+        "pid_limit"
+    ],
+    "docker_images": {
+        "Java 25": "ghcr.io/OWNER/ptero-yolks:java_25",
+        "Java 21": "ghcr.io/OWNER/ptero-yolks:java_21"
+    },
+    "file_denylist": [],
+    "startup": "java -Xms128M -XX:MaxRAMPercentage=95.0 {{JVM_FLAGS}} -Dterminal.jline=false -Dterminal.ansi=true -jar {{SERVER_JARFILE}} nogui --port {{GAME_PORT}}",
+    "config": {
+        "files": "{\"server.properties\": {\"parser\": \"toml\"",
+        "startup": "{\r\n    \"done\": \")! For help, type \"\r\n}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\n# shellcheck shell=sh\n# Paper install script (runs in ghcr.io/pterodactyl/installers:alpine as root).\n# Downloads the requested Paper build from the PaperMC Fill API (v3),\n# verifies its SHA-256 and accepts the EULA if the user agreed to it.\nset -eu\n\napk add --no-cache curl jq >/dev/null\n\nAPI=\"https://fill.papermc.io/v3/projects/paper\"\nUA=\"ptero-eggs/1.0 (+https://github.com/OWNER/ptero-eggs)\"\nMINECRAFT_VERSION=\"${MINECRAFT_VERSION:-latest}\"\nBUILD_NUMBER=\"${BUILD_NUMBER:-latest}\"\nSERVER_JARFILE=\"${SERVER_JARFILE:-server.jar}\"\n\nmkdir -p /mnt/server\ncd /mnt/server\n\napi() { curl -fsSL -A \"$UA\" \"$1\"; }\n\nif [ \"$MINECRAFT_VERSION\" = \"latest\" ]; then\n    # Versions are listed newest first; skip pre-releases and release candidates.\n    MINECRAFT_VERSION=$(api \"$API\" | jq -r '[.versions[][] | select(test(\"^[0-9]+(\\\\.[0-9]+)*$\"))] | first')\nfi\necho \"Minecraft version: ${MINECRAFT_VERSION}\"\n\nif [ \"$BUILD_NUMBER\" = \"latest\" ]; then\n    build_json=$(api \"$API/versions/${MINECRAFT_VERSION}/builds/latest\")\nelse\n    build_json=$(api \"$API/versions/${MINECRAFT_VERSION}/builds/${BUILD_NUMBER}\")\nfi\n\nurl=$(printf '%s' \"$build_json\" | jq -r '.downloads[\"server:default\"].url')\nsha=$(printf '%s' \"$build_json\" | jq -r '.downloads[\"server:default\"].checksums.sha256')\nbuild=$(printf '%s' \"$build_json\" | jq -r '.id')\nif [ -z \"$url\" ] || [ \"$url\" = \"null\" ]; then\n    echo \"Could not find Paper ${MINECRAFT_VERSION} build ${BUILD_NUMBER}.\" >&2\n    exit 1\nfi\n\necho \"Downloading Paper ${MINECRAFT_VERSION} build ${build}\"\n[ -f \"$SERVER_JARFILE\" ] && mv \"$SERVER_JARFILE\" \"${SERVER_JARFILE}.old\"\ncurl -fsSL -A \"$UA\" -o \"$SERVER_JARFILE\" \"$url\"\necho \"${sha}  ${SERVER_JARFILE}\" | sha256sum -c -\n\nif [ ! -f server.properties ]; then\n    # Wings rewrites server-ip/server-port from the allocation on every boot.\n    printf 'server-ip=0.0.0.0\\nserver-port=%s\\nmotd=A Paper server\\n' \"${SERVER_PORT:-25565}\" > server.properties\nfi\n\nif [ \"${EULA:-false}\" = \"true\" ] || [ \"${EULA:-0}\" = \"1\" ]; then\n    echo \"eula=true\" > eula.txt\n    echo \"EULA accepted\"\nfi\n\necho \"Install complete\"\n",
+            "container": "ghcr.io/pterodactyl/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Minecraft Version",
+            "description": "Minecraft version to install, e.g. 1.21.4, or latest for the newest stable release.",
+            "env_variable": "MINECRAFT_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|regex:/^(latest|[0-9.]+)$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Build Number",
+            "description": "Paper build number, or latest.",
+            "env_variable": "BUILD_NUMBER",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:10|regex:/^(latest)?([0-9]+)?$/|not_regex:/^latest./",
+            "field_type": "text"
+        },
+        {
+            "name": "Server Jar File",
+            "description": "Name of the server jar file.",
+            "env_variable": "SERVER_JARFILE",
+            "default_value": "server.jar",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|regex:/^([\\w.-]+)(\\.jar)$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Accept Minecraft EULA",
+            "description": "Set to true to accept the Minecraft EULA (https://aka.ms/MinecraftEULA).",
+            "env_variable": "EULA",
+            "default_value": "yes",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:true,false",
+            "field_type": "text"
+        },
+        {
+            "name": "Extra JVM Flags",
+            "description": "Extra Java flags, e.g. Aikar's flags. Memory is set automatically from the server limit.",
+            "env_variable": "JVM_FLAGS",
+            "default_value": "-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:512",
+            "field_type": "text"
+        }
+    ]
+}
