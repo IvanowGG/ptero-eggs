@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ptero-eggs architecture</title>
+<style>
+  :root {
+    --bg: #0b1020; --panel: #121a30; --line: #2a3655; --text: #e6ebf5; --muted: #93a0bd;
+    --egg: #f5b942; --yolk: #4cc2ff; --wings: #8b7bff; --ok: #3ddc97;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 20% -10%, #1b2550 0%, var(--bg) 60%); color: var(--text);
+         font: 15px/1.5 "Segoe UI", system-ui, sans-serif; min-height: 100vh; display: grid; place-items: center; padding: 32px; }
+  .wrap { width: 100%; max-width: 1340px; }
+  h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.02em; }
+  p.lead { margin: 0 0 24px; color: var(--muted); }
+  svg { width: 100%; height: auto; display: block; }
+  .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+  .t { fill: var(--text); font-size: 15px; font-weight: 600; }
+  .s { fill: var(--muted); font-size: 12.5px; }
+  .tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+  .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; marker-end: url(#a); }
+  .lbl { fill: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>How ptero-yolks and ptero-eggs fit together</h1>
+  <p class="lead">Eggs describe a server (variables, install script, startup line); yolks are the images it runs in. CI checks both before anything ships.</p>
+  <svg viewBox="0 0 1340 560" role="img" aria-label="Architecture diagram">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#93a0bd"/>
+      </marker>
+    </defs>
+
+    <!-- ptero-eggs repo -->
+    <rect x="20" y="20" width="400" height="300" rx="16" class="box" stroke="#f5b942" />
+    <text x="40" y="52" class="tag" fill="#f5b942">PTERO-EGGS REPO</text>
+    <rect x="40" y="70" width="170" height="70" rx="10" class="box"/>
+    <text x="56" y="100" class="t">install.sh</text><text x="56" y="122" class="s">per egg, shellchecked</text>
+    <rect x="230" y="70" width="170" height="70" rx="10" class="box"/>
+    <text x="246" y="100" class="t">egg-*.json</text><text x="246" y="122" class="s">PTDL_v2, 6 eggs</text>
+    <path d="M210 105 H226" class="arrow"/>
+    <text x="196" y="160" class="lbl">sync.py embeds</text>
+    <rect x="40" y="180" width="360" height="120" rx="10" class="box"/>
+    <text x="56" y="208" class="t">CI checks</text>
+    <text x="56" y="232" class="s">validate.py: JSON Schema + rules, regexes, defaults,</text>
+    <text x="56" y="250" class="s">placeholders, config JSON · pytest (48 tests)</text>
+    <text x="56" y="268" class="s">test_install.py: run installers in Docker,</text>
+    <text x="56" y="286" class="s">boot servers, wait for the "done" line / HTTP 200</text>
+
+    <!-- ptero-yolks repo -->
+    <rect x="20" y="350" width="400" height="190" rx="16" class="box" stroke="#4cc2ff"/>
+    <text x="40" y="382" class="tag" fill="#4cc2ff">PTERO-YOLKS REPO</text>
+    <text x="40" y="410" class="t">Dockerfiles + entrypoint.sh</text>
+    <text x="40" y="432" class="s">java 21/25 · nodejs 22/24 · python 3.13 · bun · go · debian</text>
+    <text x="40" y="452" class="s">tini PID 1 · user container (988) · /home/container</text>
+    <text x="40" y="480" class="t">GitHub Actions matrix</text>
+    <text x="40" y="502" class="s">buildx amd64 + arm64 → ghcr.io/&lt;owner&gt;/ptero-yolks:&lt;tag&gt;</text>
+    <text x="40" y="522" class="s">smoke test: {{VAR}} expansion, uid, PID 1, graceful stop</text>
+
+    <!-- GHCR -->
+    <rect x="500" y="390" width="250" height="110" rx="14" class="box" stroke="#4cc2ff"/>
+    <text x="520" y="422" class="tag" fill="#4cc2ff">GHCR</text>
+    <text x="520" y="450" class="t">ptero-yolks:java_21 …</text>
+    <text x="520" y="474" class="s">multi-arch image index</text>
+    <path d="M420 445 H496" class="arrow"/>
+    <text x="428" y="436" class="lbl">push</text>
+
+    <!-- Panel -->
+    <rect x="500" y="60" width="250" height="130" rx="14" class="box" stroke="#8b7bff"/>
+    <text x="520" y="92" class="tag" fill="#8b7bff">PANEL</text>
+    <text x="520" y="120" class="t">Import egg</text>
+    <text x="520" y="142" class="s">admin picks ports (allocation),</text>
+    <text x="520" y="160" class="s">memory, version, token, git URL</text>
+    <path d="M400 105 C450 105 450 110 496 110" class="arrow"/>
+    <text x="428" y="96" class="lbl">import</text>
+
+    <!-- Wings -->
+    <rect x="830" y="60" width="230" height="130" rx="14" class="box" stroke="#8b7bff"/>
+    <text x="850" y="92" class="tag" fill="#8b7bff">WINGS</text>
+    <text x="850" y="120" class="t">1. install container</text>
+    <text x="850" y="142" class="s">runs install.sh into /mnt/server</text>
+    <text x="850" y="168" class="t">2. server container</text>
+    <path d="M750 125 H826" class="arrow"/>
+
+    <!-- Running server -->
+    <rect x="830" y="300" width="490" height="200" rx="16" class="box" stroke="#3ddc97"/>
+    <text x="850" y="332" class="tag" fill="#3ddc97">RUNNING SERVER (YOLK IMAGE)</text>
+    <text x="850" y="362" class="t">tini → entrypoint.sh</text>
+    <text x="850" y="386" class="s">STARTUP="java -Xmx{{SERVER_MEMORY}}M -jar {{SERVER_JARFILE}}"</text>
+    <text x="850" y="406" class="s">→ java -Xmx2048M -jar server.jar</text>
+    <text x="850" y="436" class="t">Paper · Velocity · Node app · Python app · Discord bot · Caddy</text>
+    <text x="850" y="460" class="s">volume /home/container · port from allocation · console "done" line</text>
+    <text x="850" y="480" class="s">marks the server online in the panel</text>
+    <path d="M945 190 V296" class="arrow"/>
+    <path d="M750 445 C790 445 790 420 826 420" class="arrow"/>
+    <text x="760" y="470" class="lbl">pull</text>
+
+    <!-- dockup -->
+    <rect x="1100" y="60" width="220" height="130" rx="14" class="box" stroke="#3ddc97"/>
+    <text x="1120" y="92" class="tag" fill="#3ddc97">NO PANEL? PLAIN DOCKER</text>
+    <text x="1120" y="120" class="t">docker run a yolk</text>
+    <text x="1120" y="142" class="s">same STARTUP + env vars,</text>
+    <text x="1120" y="160" class="s">volume mounted at /home/container</text>
+    <path d="M1210 190 V296" class="arrow"/>
+    <text x="1218" y="250" class="lbl">docker run -e STARTUP=…</text>
+  </svg>
+</div>
+</body>
+</html>
