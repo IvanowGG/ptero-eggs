@@ -1,0 +1,56 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-01T06:00:00+00:00",
+    "name": "Velocity",
+    "author": "ptero-eggs@users.noreply.github.com",
+    "description": "Modern, high performance Minecraft proxy by PaperMC. Generates a forwarding secret for modern player info forwarding.",
+    "features": [
+        "java_version",
+        "pid_limit"
+    ],
+    "docker_images": {
+        "Java 21": "ghcr.io/OWNER/ptero-yolks:java_21",
+        "Java 25": "ghcr.io/OWNER/ptero-yolks:java_25"
+    },
+    "file_denylist": [],
+    "startup": "java -Xms128M -XX:MaxRAMPercentage=95.0 -XX:+UseG1GC -XX:G1HeapRegionSize=4M -XX:+UnlockExperimentalVMOptions -XX:+ParallelRefProcEnabled -XX:+AlwaysPreTouch -jar {{SERVER_JARFILE}}",
+    "config": {
+        "files": "{\r\n    \"velocity.toml\": {\r\n        \"parser\": \"file\",\r\n        \"find\": {\r\n            \"bind\": \"bind = \\\"0.0.0.0:{{server.build.default.port}}\\\"\"\r\n        }\r\n    }\r\n}",
+        "startup": "{\r\n    \"done\": \"Done (\"\r\n}",
+        "logs": "{}",
+        "stop": "end"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\n# shellcheck shell=sh\n# Velocity install script (runs in ghcr.io/pterodactyl/installers:alpine as root).\n# Downloads a Velocity build from the PaperMC Fill API (v3) and verifies it.\nset -eu\n\napk add --no-cache curl jq >/dev/null\n\nAPI=\"https://fill.papermc.io/v3/projects/velocity\"\nUA=\"ptero-eggs/1.0 (+https://github.com/OWNER/ptero-eggs)\"\nVELOCITY_VERSION=\"${VELOCITY_VERSION:-latest}\"\nSERVER_JARFILE=\"${SERVER_JARFILE:-velocity.jar}\"\n\nmkdir -p /mnt/server\ncd /mnt/server\n\napi() { curl -fsSL -A \"$UA\" \"$1\"; }\n\nif [ \"$VELOCITY_VERSION\" = \"latest\" ]; then\n    # Newest version that has a stable (non-SNAPSHOT) release.\n    VELOCITY_VERSION=$(api \"$API\" | jq -r '[.versions[][] | select(contains(\"SNAPSHOT\") | not)] | first')\nfi\necho \"Velocity version: ${VELOCITY_VERSION}\"\n\nbuild_json=$(api \"$API/versions/${VELOCITY_VERSION}/builds/latest\")\nurl=$(printf '%s' \"$build_json\" | jq -r '.downloads[\"server:default\"].url')\nsha=$(printf '%s' \"$build_json\" | jq -r '.downloads[\"server:default\"].checksums.sha256')\nif [ -z \"$url\" ] || [ \"$url\" = \"null\" ]; then\n    echo \"Could not find Velocity ${VELOCITY_VERSION}.\" >&2\n    exit 1\nfi\n\ncurl -fsSL -A \"$UA\" -o \"$SERVER_JARFILE\" \"$url\"\necho \"${sha}  ${SERVER_JARFILE}\" | sha256sum -c -\n\nif [ ! -f velocity.toml ]; then\n    # Minimal config; Velocity fills in every other key with defaults on first start.\n    cat > velocity.toml <<EOF\nconfig-version = \"2.7\"\nbind = \"0.0.0.0:${SERVER_PORT:-25577}\"\nmotd = \"<#09add3>A Velocity Server\"\nshow-max-players = 500\nonline-mode = true\nplayer-info-forwarding-mode = \"modern\"\nforwarding-secret-file = \"forwarding.secret\"\n\n[servers]\nlobby = \"127.0.0.1:30066\"\ntry = [\"lobby\"]\n\n[forced-hosts]\nEOF\nfi\n\nif [ ! -f forwarding.secret ]; then\n    # Random secret shared with backend Paper servers (paper-global.yml).\n    head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24 > forwarding.secret\nfi\n\necho \"Install complete\"\n",
+            "container": "ghcr.io/pterodactyl/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Velocity Version",
+            "description": "Velocity version, e.g. 3.4.0, or latest for the newest stable release.",
+            "env_variable": "VELOCITY_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|regex:/^(latest|[0-9]+\\.[0-9]+\\.[0-9]+(-SNAPSHOT)?)$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Server Jar File",
+            "description": "Name of the proxy jar file.",
+            "env_variable": "SERVER_JARFILE",
+            "default_value": "velocity.jar",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|regex:/^([\\w.-]+)(\\.jar)$/",
+            "field_type": "text"
+        }
+    ]
+}
