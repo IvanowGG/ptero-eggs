@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/OWNER/ptero-eggs/schemas/egg-ptdl-v2.schema.json",
+  "title": "Pterodactyl egg (PTDL_v2)",
+  "description": "Structure of an egg as exported by Pterodactyl Panel 1.x (meta.version PTDL_v2) and accepted by its importer.",
+  "type": "object",
+  "required": ["meta", "name", "author", "description", "docker_images", "startup", "config", "scripts", "variables"],
+  "properties": {
+    "_comment": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "required": ["version"],
+      "properties": {
+        "version": { "const": "PTDL_v2" },
+        "update_url": { "type": ["string", "null"], "format": "uri" }
+      },
+      "additionalProperties": false
+    },
+    "exported_at": { "type": "string", "format": "date-time" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 191 },
+    "author": { "type": "string", "format": "email", "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+    "description": { "type": ["string", "null"] },
+    "features": {
+      "type": ["array", "null"],
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "docker_images": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+([._/:-][a-zA-Z0-9_.-]+)*(:[A-Za-z0-9_.-]+)?(@sha256:[a-f0-9]{64})?$"
+      }
+    },
+    "file_denylist": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "startup": { "type": "string", "minLength": 1 },
+    "config": {
+      "type": "object",
+      "required": ["files", "startup", "logs", "stop"],
+      "properties": {
+        "files": { "$ref": "#/$defs/jsonString" },
+        "startup": { "$ref": "#/$defs/jsonString" },
+        "logs": { "$ref": "#/$defs/jsonString" },
+        "stop": { "type": "string", "minLength": 1 },
+        "extends": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "scripts": {
+      "type": "object",
+      "required": ["installation"],
+      "properties": {
+        "installation": {
+          "type": "object",
+          "required": ["script", "container", "entrypoint"],
+          "properties": {
+            "script": { "type": "string", "minLength": 1 },
+            "container": { "type": "string", "minLength": 1 },
+            "entrypoint": { "type": "string", "enum": ["ash", "bash", "sh"] }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "variables": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/variable" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "jsonString": {
+      "description": "Pterodactyl stores these config blocks as JSON encoded inside a string.",
+      "type": "string",
+      "minLength": 2
+    },
+    "variable": {
+      "type": "object",
+      "required": ["name", "description", "env_variable", "default_value", "user_viewable", "user_editable", "rules"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 191 },
+        "description": { "type": "string" },
+        "env_variable": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "maxLength": 191,
+          "not": {
+            "enum": ["SERVER_MEMORY", "SERVER_IP", "SERVER_PORT", "ENV", "HOME", "USER", "STARTUP", "SERVER_UUID", "UUID", "P_SERVER_UUID", "P_SERVER_LOCATION", "P_SERVER_ALLOCATION_LIMIT"]
+          }
+        },
+        "default_value": { "type": ["string", "null"] },
+        "user_viewable": { "type": "boolean" },
+        "user_editable": { "type": "boolean" },
+        "rules": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "field_type": { "type": "string", "enum": ["text"] },
+        "sort": { "type": ["integer", "null"] }
+      },
+      "additionalProperties": false
+    }
+  }
+}
