@@ -103,7 +103,7 @@ def check_value(value: str, rules: list[tuple[str, str | None]]) -> list[str]:
     """Return the rule violations of `value` (Laravel semantics, simplified)."""
     names = {name for name, _ in rules}
     if value == "":
-        return ["is required but the default is empty"] if "required" in names else []
+        return ["is empty but the variable is required"] if "required" in names else []
     numeric = bool(names & {"integer", "numeric"})
     problems = []
     for name, arg in rules:

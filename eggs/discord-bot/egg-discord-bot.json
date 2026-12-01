@@ -15,7 +15,7 @@
         "Python 3.13": "ghcr.io/OWNER/ptero-yolks:python_3.13"
     },
     "file_denylist": [],
-    "startup": "if [ \"{{BOT_LANGUAGE}}\" = \"python\" ]; then if [ -f requirements.txt ]; then pip install -q --user -r requirements.txt; fi; python \"${MAIN_FILE:-bot.py}\"; else if [ -f package.json ]; then npm install --omit=dev --no-audit --no-fund; fi; node \"${MAIN_FILE:-bot.js}\"; fi",
+    "startup": "if [ -d .git ] && [ \"{{AUTO_UPDATE}}\" = \"1\" ]; then git pull --ff-only; fi; if [ \"{{BOT_LANGUAGE}}\" = \"python\" ]; then if [ -f requirements.txt ]; then pip install -q --user -r requirements.txt; fi; python \"${MAIN_FILE:-bot.py}\"; else if [ -f package.json ]; then npm install --omit=dev --no-audit --no-fund; fi; node \"${MAIN_FILE:-bot.js}\"; fi",
     "config": {
         "files": "{}",
         "startup": "{\r\n    \"done\": [\r\n        \"Logged in as\",\r\n        \"Ready\"\r\n    ]\r\n}",
