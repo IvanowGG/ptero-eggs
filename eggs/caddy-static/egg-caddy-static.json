@@ -1,0 +1,62 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-01T06:00:00+00:00",
+    "name": "Static Website (Caddy)",
+    "author": "ptero-eggs@users.noreply.github.com",
+    "description": "Serve a static website with Caddy on your allocated port: gzip/zstd, access logs, optional git deploy. Put files in public/.",
+    "features": null,
+    "docker_images": {
+        "Debian": "ghcr.io/OWNER/ptero-yolks:debian"
+    },
+    "file_denylist": [],
+    "startup": "./caddy run --config Caddyfile --adapter caddyfile",
+    "config": {
+        "files": "{}",
+        "startup": "{\r\n    \"done\": \"serving initial configuration\"\r\n}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\n# shellcheck shell=sh\n# Caddy static website install script (runs in ghcr.io/pterodactyl/installers:alpine).\n# Downloads the Caddy binary for this CPU, writes a Caddyfile that listens on\n# the allocated port, and optionally clones the site from git.\nset -eu\n\napk add --no-cache curl git >/dev/null\n\nCADDY_VERSION=\"${CADDY_VERSION:-latest}\"\nGIT_ADDRESS=\"${GIT_ADDRESS:-}\"\nBRANCH=\"${BRANCH:-}\"\n\nmkdir -p /mnt/server\ncd /mnt/server\n\ncase \"$(uname -m)\" in\n    x86_64) ARCH=amd64 ;;\n    aarch64) ARCH=arm64 ;;\n    *) echo \"Unsupported architecture $(uname -m)\" >&2; exit 1 ;;\nesac\n\nif [ \"$CADDY_VERSION\" = \"latest\" ]; then\n    CADDY_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/caddyserver/caddy/releases/latest | sed 's#.*/tag/v##')\nfi\nCADDY_VERSION=\"${CADDY_VERSION#v}\"\necho \"Installing Caddy ${CADDY_VERSION} (${ARCH})\"\n\ncurl -fsSL -o caddy.tar.gz \\\n    \"https://github.com/caddyserver/caddy/releases/download/v${CADDY_VERSION}/caddy_${CADDY_VERSION}_linux_${ARCH}.tar.gz\"\ntar -xzf caddy.tar.gz caddy\nrm caddy.tar.gz\nchmod +x caddy\n\nif [ -n \"$GIT_ADDRESS\" ] && [ ! -d public ]; then\n    if [ -n \"$BRANCH\" ]; then\n        git clone --depth 1 --single-branch --branch \"$BRANCH\" \"$GIT_ADDRESS\" public\n    else\n        git clone --depth 1 \"$GIT_ADDRESS\" public\n    fi\nelif [ ! -d public ]; then\n    mkdir -p public\n    cat > public/index.html <<'EOF'\n<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>It works</title>\n  <style>\n    body { margin: 0; min-height: 100vh; display: grid; place-items: center;\n           font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }\n    main { text-align: center; } h1 { font-size: 2.5rem; margin: 0 0 .5rem; }\n    code { background: #1e293b; padding: .2rem .4rem; border-radius: .3rem; }\n  </style>\n</head>\n<body><main><h1>Your site is live</h1><p>Upload files to <code>public/</code> in the panel file manager.</p></main></body>\n</html>\nEOF\nfi\n\nif [ ! -f Caddyfile ]; then\n    # {$SERVER_PORT} is read by Caddy from the environment at start, so the\n    # Caddyfile keeps working if the allocation changes.\n    cat > Caddyfile <<'EOF'\n{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\n\n:{$SERVER_PORT} {\n\troot * /home/container/public\n\tencode zstd gzip\n\tfile_server\n\tlog {\n\t\toutput stdout\n\t\tformat console\n\t}\n}\nEOF\nfi\n\nchown -R 988:988 /mnt/server 2>/dev/null || true\necho \"Install complete\"\n",
+            "container": "ghcr.io/pterodactyl/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Caddy Version",
+            "description": "Caddy version, e.g. 2.10.2, or latest.",
+            "env_variable": "CADDY_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|regex:/^(latest|v?[0-9]+\\.[0-9]+\\.[0-9]+)$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Repository Address",
+            "description": "Optional git repository with your site, cloned into public/.",
+            "env_variable": "GIT_ADDRESS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|url|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Branch",
+            "description": "Branch to clone. Empty uses the repository default.",
+            "env_variable": "BRANCH",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        }
+    ]
+}
