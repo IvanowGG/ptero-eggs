@@ -57,4 +57,6 @@ if [ ! -f forwarding.secret ]; then
     head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24 > forwarding.secret
 fi
 
+# Wings chowns after install too; doing it here keeps standalone runs working.
+chown -R 988:988 /mnt/server 2>/dev/null || true
 echo "Install complete"
