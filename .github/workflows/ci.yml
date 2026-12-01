@@ -45,6 +45,8 @@ jobs:
           python-version: "3.13"
       - name: Run install scripts in their containers and boot the servers
         env:
-          # Published yolks; override for forks that have not published yet.
-          YOLK_IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/ptero-yolks
-        run: python scripts/test_install.py
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          # Published yolks; image names on GHCR must be lowercase.
+          export YOLK_IMAGE_PREFIX="ghcr.io/${OWNER,,}/ptero-yolks"
+          python scripts/test_install.py
