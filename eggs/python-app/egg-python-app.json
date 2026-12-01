@@ -1,0 +1,112 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-01T06:00:00+00:00",
+    "name": "Python App",
+    "author": "ptero-eggs@users.noreply.github.com",
+    "description": "Run any Python app from a git repository (or a starter HTTP app). Installs requirements into the server volume.",
+    "features": null,
+    "docker_images": {
+        "Python 3.13": "ghcr.io/OWNER/ptero-yolks:python_3.13"
+    },
+    "file_denylist": [],
+    "startup": "if [ -d .git ] && [ \"{{AUTO_UPDATE}}\" = \"1\" ]; then git pull --ff-only; fi; if [ -n \"{{PY_PACKAGES}}\" ]; then pip install -q --user {{PY_PACKAGES}}; fi; if [ -f \"{{REQUIREMENTS_FILE}}\" ]; then pip install -q --user -r \"{{REQUIREMENTS_FILE}}\"; fi; python \"{{PY_FILE}}\"",
+    "config": {
+        "files": "{}",
+        "startup": "{\r\n    \"done\": \"container@pterodactyl~\"\r\n}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# Python app install script (runs in python:3.13-slim-trixie as root).\n# Clones or updates the git repository and installs requirements into\n# /mnt/server/.local (the user site of the runtime image) so they persist.\nset -euo pipefail\n\napt-get update -qq\napt-get install -y -qq --no-install-recommends git ca-certificates >/dev/null\n\nmkdir -p /mnt/server\ncd /mnt/server\n\nGIT_ADDRESS=\"${GIT_ADDRESS:-}\"\nBRANCH=\"${BRANCH:-}\"\nUSERNAME=\"${USERNAME:-}\"\nACCESS_TOKEN=\"${ACCESS_TOKEN:-}\"\nREQUIREMENTS_FILE=\"${REQUIREMENTS_FILE:-requirements.txt}\"\n\nif [ -n \"$GIT_ADDRESS\" ]; then\n    case \"$GIT_ADDRESS\" in\n        *.git) ;;\n        *) GIT_ADDRESS=\"${GIT_ADDRESS}.git\" ;;\n    esac\n    if [ -n \"$USERNAME\" ] && [ -n \"$ACCESS_TOKEN\" ]; then\n        GIT_ADDRESS=\"https://${USERNAME}:${ACCESS_TOKEN}@${GIT_ADDRESS#https://}\"\n    fi\n\n    if [ -d .git ]; then\n        echo \"Repository exists, pulling latest changes\"\n        git pull --ff-only\n    elif [ -z \"$(ls -A)\" ]; then\n        echo \"Cloning ${GIT_ADDRESS%%@*}...\"\n        if [ -n \"$BRANCH\" ]; then\n            git clone --depth 1 --single-branch --branch \"$BRANCH\" \"$GIT_ADDRESS\" .\n        else\n            git clone --depth 1 \"$GIT_ADDRESS\" .\n        fi\n    else\n        echo \"/mnt/server is not empty and not a git repository; skipping clone.\" >&2\n    fi\nelif [ ! -f app.py ]; then\n    echo \"No git repository given, creating a starter app\"\n    cat > app.py <<'EOF'\nimport http.server\nimport os\n\nport = int(os.environ.get(\"SERVER_PORT\", \"8000\"))\nhandler = http.server.SimpleHTTPRequestHandler\nprint(f\"Serving /home/container on port {port}\", flush=True)\nhttp.server.ThreadingHTTPServer((\"0.0.0.0\", port), handler).serve_forever()\nEOF\nfi\n\nif [ -f \"$REQUIREMENTS_FILE\" ]; then\n    PYTHONUSERBASE=/mnt/server/.local pip install --no-cache-dir --user -r \"$REQUIREMENTS_FILE\"\nfi\nif [ -n \"${PY_PACKAGES:-}\" ]; then\n    # shellcheck disable=SC2086 # word splitting is intended: space separated list\n    PYTHONUSERBASE=/mnt/server/.local pip install --no-cache-dir --user ${PY_PACKAGES}\nfi\n\nchown -R 988:988 /mnt/server 2>/dev/null || true\necho \"Install complete\"\n",
+            "container": "python:3.13-slim-trixie",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Git Repository Address",
+            "description": "HTTPS URL of the git repository to clone, e.g. https://github.com/user/app. Leave empty to get a starter app.",
+            "env_variable": "GIT_ADDRESS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|url|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Branch",
+            "description": "Branch to clone. Empty uses the repository default.",
+            "env_variable": "BRANCH",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Username",
+            "description": "Username for private repositories.",
+            "env_variable": "USERNAME",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Access Token",
+            "description": "Personal access token for private repositories (never your password).",
+            "env_variable": "ACCESS_TOKEN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Auto Update",
+            "description": "Pull the latest commit from git on every start (1 = yes, 0 = no).",
+            "env_variable": "AUTO_UPDATE",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Additional Python Packages",
+            "description": "Extra pip packages to install, separated by spaces.",
+            "env_variable": "PY_PACKAGES",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Requirements File",
+            "description": "Path of the requirements file.",
+            "env_variable": "REQUIREMENTS_FILE",
+            "default_value": "requirements.txt",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "App File",
+            "description": "Python file to run.",
+            "env_variable": "PY_FILE",
+            "default_value": "app.py",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|regex:/^[\\w.\\/-]+\\.py$/",
+            "field_type": "text"
+        }
+    ]
+}
