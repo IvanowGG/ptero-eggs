@@ -15,6 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - CI (lint, validate, pytest, shellcheck, install tests) and a release workflow that publishes the eggs as assets.
 
 ### Fixed
+- Velocity defaults to the Java 25 image: Velocity 4.x is compiled for Java 25 and fails on Java 21.
+- Alpine-based installers hand files to uid 988 so the server can rewrite its own config (Velocity crashed with AccessDeniedException on velocity.toml).
 - Version regex rules no longer contain `|`, which the panel treats as a rule separator.
 
 [Unreleased]: https://github.com/OWNER/ptero-eggs/compare/v1.0.0...HEAD
