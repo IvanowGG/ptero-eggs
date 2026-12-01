@@ -100,15 +100,24 @@ def serve_check(case: Case, egg: dict, server_dir: Path, port: int) -> tuple[boo
     prefix = os.environ.get("YOLK_IMAGE_PREFIX")
     if prefix:
         image = f"{prefix}:{image.rsplit(':', 1)[1]}"
-    env = variables(egg, case.env) | {"SERVER_PORT": str(port), "SERVER_MEMORY": "512", "STARTUP": egg["startup"]}
+    env = variables(egg, case.env) | {"SERVER_PORT": str(port), "SERVER_MEMORY": "1536", "STARTUP": egg["startup"]}
     name = f"egg-test-{case.egg}-{os.getpid()}"
     docker("rm", "-f", name)
-    proc = docker("run", "-d", "--name", name, "-p", f"{port}:{port}", "-v", f"{server_dir}:/home/container", *env_args(env), image)
+    # Wings always sets a memory limit; Java's MaxRAMPercentage relies on it.
+    proc = docker(
+        "run", "-d", "--name", name, "--memory", "1536m",
+        "-p", f"{port}:{port}", "-v", f"{server_dir}:/home/container",
+        *env_args(env), image,
+    )  # fmt: skip
     if proc.returncode != 0:
         return False, proc.stderr
     try:
         deadline = time.time() + 240
         while time.time() < deadline:
+            state = docker("inspect", "-f", "{{.State.Running}}", name).stdout.strip()
+            if state != "true":
+                logs = docker("logs", name)
+                return False, "container exited:\n" + (logs.stdout + logs.stderr)[-1500:]
             if case.boot:
                 logs = docker("logs", name)
                 text = logs.stdout + logs.stderr

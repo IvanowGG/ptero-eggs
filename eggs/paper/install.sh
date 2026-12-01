@@ -53,4 +53,6 @@ if [ "${EULA:-false}" = "true" ] || [ "${EULA:-0}" = "1" ]; then
     echo "EULA accepted"
 fi
 
+# Wings chowns after install too; doing it here keeps standalone runs working.
+chown -R 988:988 /mnt/server 2>/dev/null || true
 echo "Install complete"
