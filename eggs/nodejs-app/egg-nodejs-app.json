@@ -1,0 +1,103 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-01T06:00:00+00:00",
+    "name": "Node.js App",
+    "author": "ptero-eggs@users.noreply.github.com",
+    "description": "Run any Node.js app from a git repository (or a starter HTTP app). Installs dependencies and runs your start command.",
+    "features": null,
+    "docker_images": {
+        "Node.js 24": "ghcr.io/OWNER/ptero-yolks:nodejs_24",
+        "Node.js 22": "ghcr.io/OWNER/ptero-yolks:nodejs_22"
+    },
+    "file_denylist": [],
+    "startup": "if [ -d .git ] && [ \"{{AUTO_UPDATE}}\" = \"1\" ]; then git pull --ff-only; fi; if [ -n \"{{NODE_PACKAGES}}\" ]; then npm install --no-audit --no-fund {{NODE_PACKAGES}}; fi; if [ -f package.json ]; then npm install --omit=dev --no-audit --no-fund; fi; {{START_COMMAND}}",
+    "config": {
+        "files": "{}",
+        "startup": "{\r\n    \"done\": \"container@pterodactyl~\"\r\n}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# Node.js app install script (runs in node:22-trixie-slim as root).\n# Clones or updates the git repository and installs npm dependencies.\nset -euo pipefail\n\napt-get update -qq\napt-get install -y -qq --no-install-recommends git ca-certificates >/dev/null\n\nmkdir -p /mnt/server\ncd /mnt/server\n\nGIT_ADDRESS=\"${GIT_ADDRESS:-}\"\nBRANCH=\"${BRANCH:-}\"\nUSERNAME=\"${USERNAME:-}\"\nACCESS_TOKEN=\"${ACCESS_TOKEN:-}\"\n\nif [ -n \"$GIT_ADDRESS\" ]; then\n    # Normalise the address and add credentials for private repositories.\n    case \"$GIT_ADDRESS\" in\n        *.git) ;;\n        *) GIT_ADDRESS=\"${GIT_ADDRESS}.git\" ;;\n    esac\n    if [ -n \"$USERNAME\" ] && [ -n \"$ACCESS_TOKEN\" ]; then\n        GIT_ADDRESS=\"https://${USERNAME}:${ACCESS_TOKEN}@${GIT_ADDRESS#https://}\"\n    fi\n\n    if [ -d .git ]; then\n        echo \"Repository exists, pulling latest changes\"\n        git pull --ff-only\n    elif [ -z \"$(ls -A)\" ]; then\n        echo \"Cloning ${GIT_ADDRESS%%@*}...\"\n        if [ -n \"$BRANCH\" ]; then\n            git clone --depth 1 --single-branch --branch \"$BRANCH\" \"$GIT_ADDRESS\" .\n        else\n            git clone --depth 1 \"$GIT_ADDRESS\" .\n        fi\n    else\n        echo \"/mnt/server is not empty and not a git repository; skipping clone.\" >&2\n    fi\nelse\n    echo \"No git repository given, creating a starter app\"\n    if [ ! -f package.json ]; then\n        cat > package.json <<'EOF'\n{\n  \"name\": \"pterodactyl-node-app\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"main\": \"index.js\",\n  \"scripts\": { \"start\": \"node index.js\" }\n}\nEOF\n        cat > index.js <<'EOF'\nconst http = require(\"node:http\");\nconst port = Number(process.env.SERVER_PORT || 3000);\nhttp\n  .createServer((req, res) => res.end(\"Hello from Pterodactyl!\\n\"))\n  .listen(port, \"0.0.0.0\", () => console.log(`Listening on ${port}`));\nEOF\n    fi\nfi\n\nif [ -f package.json ]; then\n    if [ -f package-lock.json ]; then\n        npm ci --omit=dev --no-audit --no-fund\n    else\n        npm install --omit=dev --no-audit --no-fund\n    fi\n    if [ -n \"${NODE_PACKAGES:-}\" ]; then\n        # shellcheck disable=SC2086 # word splitting is intended: space separated list\n        npm install --no-audit --no-fund ${NODE_PACKAGES}\n    fi\nfi\n\nchown -R 988:988 /mnt/server 2>/dev/null || true\necho \"Install complete\"\n",
+            "container": "node:22-trixie-slim",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Git Repository Address",
+            "description": "HTTPS URL of the git repository to clone, e.g. https://github.com/user/app. Leave empty to get a starter app.",
+            "env_variable": "GIT_ADDRESS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|url|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Branch",
+            "description": "Branch to clone. Empty uses the repository default.",
+            "env_variable": "BRANCH",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Username",
+            "description": "Username for private repositories.",
+            "env_variable": "USERNAME",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Access Token",
+            "description": "Personal access token for private repositories (never your password).",
+            "env_variable": "ACCESS_TOKEN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Auto Update",
+            "description": "Pull the latest commit from git on every start (1 = yes, 0 = no).",
+            "env_variable": "AUTO_UPDATE",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Additional Node Packages",
+            "description": "Extra npm packages to install, separated by spaces.",
+            "env_variable": "NODE_PACKAGES",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Start Command",
+            "description": "Command that starts your app.",
+            "env_variable": "START_COMMAND",
+            "default_value": "npm start",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:255",
+            "field_type": "text"
+        }
+    ]
+}
