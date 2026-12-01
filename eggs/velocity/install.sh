@@ -7,7 +7,7 @@ set -eu
 apk add --no-cache curl jq >/dev/null
 
 API="https://fill.papermc.io/v3/projects/velocity"
-UA="ptero-eggs/1.0 (+https://github.com/OWNER/ptero-eggs)"
+UA="ptero-eggs/1.0 (+https://github.com/IvanowGG/ptero-eggs)"
 VELOCITY_VERSION="${VELOCITY_VERSION:-latest}"
 SERVER_JARFILE="${SERVER_JARFILE:-velocity.jar}"
 

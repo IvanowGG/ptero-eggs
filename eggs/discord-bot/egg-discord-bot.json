@@ -10,9 +10,9 @@
     "description": "Discord bot in Node.js (discord.js) or Python (discord.py). Clone your bot from git or start from a working /ping starter bot. Pick the matching Docker image.",
     "features": null,
     "docker_images": {
-        "Node.js 24": "ghcr.io/OWNER/ptero-yolks:nodejs_24",
-        "Node.js 22": "ghcr.io/OWNER/ptero-yolks:nodejs_22",
-        "Python 3.13": "ghcr.io/OWNER/ptero-yolks:python_3.13"
+        "Node.js 24": "ghcr.io/ivanowgg/ptero-yolks:nodejs_24",
+        "Node.js 22": "ghcr.io/ivanowgg/ptero-yolks:nodejs_22",
+        "Python 3.13": "ghcr.io/ivanowgg/ptero-yolks:python_3.13"
     },
     "file_denylist": [],
     "startup": "if [ -d .git ] && [ \"{{AUTO_UPDATE}}\" = \"1\" ]; then git pull --ff-only; fi; if [ \"{{BOT_LANGUAGE}}\" = \"python\" ]; then if [ -f requirements.txt ]; then pip install -q --user -r requirements.txt; fi; python \"${MAIN_FILE:-bot.py}\"; else if [ -f package.json ]; then npm install --omit=dev --no-audit --no-fund; fi; node \"${MAIN_FILE:-bot.js}\"; fi",

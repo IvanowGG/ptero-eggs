@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/OWNER/ptero-eggs/schemas/egg-ptdl-v2.schema.json",
+  "$id": "https://github.com/IvanowGG/ptero-eggs/schemas/egg-ptdl-v2.schema.json",
   "title": "Pterodactyl egg (PTDL_v2)",
   "description": "Structure of an egg as exported by Pterodactyl Panel 1.x (meta.version PTDL_v2) and accepted by its importer.",
   "type": "object",

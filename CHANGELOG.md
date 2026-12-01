@@ -19,5 +19,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Alpine-based installers hand files to uid 988 so the server can rewrite its own config (Velocity crashed with AccessDeniedException on velocity.toml).
 - Version regex rules no longer contain `|`, which the panel treats as a rule separator.
 
-[Unreleased]: https://github.com/OWNER/ptero-eggs/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/OWNER/ptero-eggs/releases/tag/v1.0.0
+[Unreleased]: https://github.com/IvanowGG/ptero-eggs/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/IvanowGG/ptero-eggs/releases/tag/v1.0.0

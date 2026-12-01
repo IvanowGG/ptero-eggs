@@ -4,8 +4,8 @@
 
 **Validated PTDL_v2 eggs for Pterodactyl and Pelican: Paper, Velocity, Node.js, Python, Discord bots and static sites. Import, fill in your info, start.**
 
-[![CI](https://github.com/OWNER/ptero-eggs/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/ptero-eggs/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/OWNER/ptero-eggs)](https://github.com/OWNER/ptero-eggs/releases)
+[![CI](https://github.com/IvanowGG/ptero-eggs/actions/workflows/ci.yml/badge.svg)](https://github.com/IvanowGG/ptero-eggs/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/IvanowGG/ptero-eggs)](https://github.com/IvanowGG/ptero-eggs/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Format](https://img.shields.io/badge/egg%20format-PTDL__v2-f5b942)
 ![Python](https://img.shields.io/badge/tooling-Python%203.10%2B-3776AB?logo=python&logoColor=white)
@@ -17,7 +17,7 @@
 ## Features
 
 - **6 eggs** in the panel's own export format (`PTDL_v2`), ready to import.
-- **Built on [ptero-yolks](https://github.com/OWNER/ptero-yolks)**: small, non-root, multi-arch runtime images.
+- **Built on [ptero-yolks](https://github.com/IvanowGG/ptero-yolks)**: small, non-root, multi-arch runtime images.
 - **User-friendly variables** with validation rules: versions, memory flags, git URL, branch, tokens, start command, EULA. Ports come from the server's allocation (`{{server.build.default.port}}` / `SERVER_PORT`).
 - **Safe installs**: Paper and Velocity jars are downloaded from the PaperMC Fill API and checked against their SHA-256; git installs support private repositories with a token.
 - **Validator** ([`scripts/validate.py`](scripts/validate.py)) checks each egg against a [JSON Schema](schemas/egg-ptdl-v2.schema.json) plus checks that the schema can't express. It found a real bug while this repo was being built: `|` inside a `regex:` rule gets split by the panel.
@@ -25,7 +25,7 @@
 
 ## Quick start
 
-1. Download an egg from [`eggs/`](eggs) or the [latest release](https://github.com/OWNER/ptero-eggs/releases/latest).
+1. Download an egg from [`eggs/`](eggs) or the [latest release](https://github.com/IvanowGG/ptero-eggs/releases/latest).
 2. Panel: **Admin → Nests → Import Egg**, choose the file and a nest.
 3. Create a server with the egg, set the variables (version, EULA, git URL, token...) and start it.
 
@@ -72,7 +72,7 @@ Downloads Caddy for the node's CPU (amd64/arm64), writes a `Caddyfile` that list
 | All eggs | Download `ptero-eggs-vX.Y.Z.zip` from the release |
 | Your own images | `python scripts/sync.py --owner <github-user>` points every egg at `ghcr.io/<github-user>/ptero-yolks` |
 
-> The eggs in this repository reference `ghcr.io/OWNER/ptero-yolks`. Release assets have the owner filled in by the release workflow.
+> The eggs in this repository reference `ghcr.io/ivanowgg/ptero-yolks`. Release assets have the owner filled in by the release workflow.
 
 ## Usage: validating eggs
 

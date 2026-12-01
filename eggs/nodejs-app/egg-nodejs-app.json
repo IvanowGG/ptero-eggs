@@ -10,8 +10,8 @@
     "description": "Run any Node.js app from a git repository (or a starter HTTP app). Installs dependencies and runs your start command.",
     "features": null,
     "docker_images": {
-        "Node.js 24": "ghcr.io/OWNER/ptero-yolks:nodejs_24",
-        "Node.js 22": "ghcr.io/OWNER/ptero-yolks:nodejs_22"
+        "Node.js 24": "ghcr.io/ivanowgg/ptero-yolks:nodejs_24",
+        "Node.js 22": "ghcr.io/ivanowgg/ptero-yolks:nodejs_22"
     },
     "file_denylist": [],
     "startup": "if [ -d .git ] && [ \"{{AUTO_UPDATE}}\" = \"1\" ]; then git pull --ff-only; fi; if [ -n \"{{NODE_PACKAGES}}\" ]; then npm install --no-audit --no-fund {{NODE_PACKAGES}}; fi; if [ -f package.json ]; then npm install --omit=dev --no-audit --no-fund; fi; {{START_COMMAND}}",

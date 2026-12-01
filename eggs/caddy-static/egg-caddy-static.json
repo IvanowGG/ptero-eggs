@@ -10,7 +10,7 @@
     "description": "Serve a static website with Caddy on your allocated port: gzip/zstd, access logs, optional git deploy. Put files in public/.",
     "features": null,
     "docker_images": {
-        "Debian": "ghcr.io/OWNER/ptero-yolks:debian"
+        "Debian": "ghcr.io/ivanowgg/ptero-yolks:debian"
     },
     "file_denylist": [],
     "startup": "./caddy run --config Caddyfile --adapter caddyfile",

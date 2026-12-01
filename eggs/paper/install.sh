@@ -8,7 +8,7 @@ set -eu
 apk add --no-cache curl jq >/dev/null
 
 API="https://fill.papermc.io/v3/projects/paper"
-UA="ptero-eggs/1.0 (+https://github.com/OWNER/ptero-eggs)"
+UA="ptero-eggs/1.0 (+https://github.com/IvanowGG/ptero-eggs)"
 MINECRAFT_VERSION="${MINECRAFT_VERSION:-latest}"
 BUILD_NUMBER="${BUILD_NUMBER:-latest}"
 SERVER_JARFILE="${SERVER_JARFILE:-server.jar}"

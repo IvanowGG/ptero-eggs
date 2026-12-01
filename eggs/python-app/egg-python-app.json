@@ -10,7 +10,7 @@
     "description": "Run any Python app from a git repository (or a starter HTTP app). Installs requirements into the server volume.",
     "features": null,
     "docker_images": {
-        "Python 3.13": "ghcr.io/OWNER/ptero-yolks:python_3.13"
+        "Python 3.13": "ghcr.io/ivanowgg/ptero-yolks:python_3.13"
     },
     "file_denylist": [],
     "startup": "if [ -d .git ] && [ \"{{AUTO_UPDATE}}\" = \"1\" ]; then git pull --ff-only; fi; if [ -n \"{{PY_PACKAGES}}\" ]; then pip install -q --user {{PY_PACKAGES}}; fi; if [ -f \"{{REQUIREMENTS_FILE}}\" ]; then pip install -q --user -r \"{{REQUIREMENTS_FILE}}\"; fi; python \"{{PY_FILE}}\"",
