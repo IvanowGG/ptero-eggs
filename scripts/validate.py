@@ -37,11 +37,55 @@ WINGS_PARSERS = {"file", "yaml", "properties", "ini", "json", "xml"}
 
 # Laravel validation rules (names only). Rules in EVALUATED are also checked
 # against default values; the others are accepted without evaluation.
-EVALUATED = {"required", "nullable", "string", "integer", "numeric", "boolean", "in", "not_in", "regex", "not_regex",
-             "max", "min", "between", "size", "url", "alpha", "alpha_dash", "alpha_num"}
-KNOWN_RULES = EVALUATED | {"sometimes", "present", "filled", "array", "ip", "ipv4", "ipv6", "email", "json", "digits",
-                           "digits_between", "starts_with", "ends_with", "uuid", "lowercase", "uppercase", "accepted",
-                           "declined", "date", "timezone", "active_url", "gt", "gte", "lt", "lte", "different", "same"}
+EVALUATED = {
+    "required",
+    "nullable",
+    "string",
+    "integer",
+    "numeric",
+    "boolean",
+    "in",
+    "not_in",
+    "regex",
+    "not_regex",
+    "max",
+    "min",
+    "between",
+    "size",
+    "url",
+    "alpha",
+    "alpha_dash",
+    "alpha_num",
+}
+KNOWN_RULES = EVALUATED | {
+    "sometimes",
+    "present",
+    "filled",
+    "array",
+    "ip",
+    "ipv4",
+    "ipv6",
+    "email",
+    "json",
+    "digits",
+    "digits_between",
+    "starts_with",
+    "ends_with",
+    "uuid",
+    "lowercase",
+    "uppercase",
+    "accepted",
+    "declined",
+    "date",
+    "timezone",
+    "active_url",
+    "gt",
+    "gte",
+    "lt",
+    "lte",
+    "different",
+    "same",
+}
 
 PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z0-9_.]+)\s*\}\}")
 GREEN, RED, YELLOW, BOLD, DIM, RESET = "\033[32m", "\033[31m", "\033[33m", "\033[1m", "\033[2m", "\033[0m"
@@ -150,9 +194,11 @@ def check_rules(env: str, rules_str: str, report: Report) -> list[tuple[str, str
     ok = True
     for name, arg in rules:
         if name not in KNOWN_RULES:
-            hint = " (a '|' inside a regex splits the rule; the panel separates rules on '|')" if any(
-                n in {"regex", "not_regex"} for n, _ in rules
-            ) else ""
+            hint = (
+                " (a '|' inside a regex splits the rule; the panel separates rules on '|')"
+                if any(n in {"regex", "not_regex"} for n, _ in rules)
+                else ""
+            )
             report.errors.append(f"{env}: unknown validation rule {name!r}{hint}")
             ok = False
         elif name in {"regex", "not_regex"}:
