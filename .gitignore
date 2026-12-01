@@ -14,3 +14,4 @@ obj/
 __pycache__/
 .venv/
 *.db
+.install-test/
