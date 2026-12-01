@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: |
+          ruff check scripts tests
+          ruff format --check scripts tests
+      - name: Eggs match their install scripts
+        run: python scripts/sync.py --check
+      - name: Validate eggs against the schema
+        run: python scripts/validate.py
+      - name: Unit tests
+        run: pytest -q
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: shellcheck install scripts
+        run: shellcheck --severity=style eggs/*/install.sh
+
+  install:
+    needs: [validate, shellcheck]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Run install scripts in their containers and boot the servers
+        env:
+          # Published yolks; override for forks that have not published yet.
+          YOLK_IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/ptero-yolks
+        run: python scripts/test_install.py
